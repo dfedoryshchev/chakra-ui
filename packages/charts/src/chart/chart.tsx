@@ -217,6 +217,8 @@ export interface ChartTooltipProps extends Partial<
   render?: (item: Payload<string, string>) => React.ReactNode
 }
 
+const hasValue = (value: unknown) => value === 0 || Boolean(value)
+
 export function ChartTooltip(props: ChartTooltipProps) {
   const {
     payload: payloadProp,
@@ -242,7 +244,8 @@ export function ChartTooltip(props: ChartTooltipProps) {
 
   const tooltipLabel = useMemo(() => {
     const item = payload?.[0]
-    const itemLabel = `${getProp(item?.payload, nameKey) || label || item?.dataKey || "value"}`
+    const labels = [getProp(item?.payload, nameKey), label, item?.dataKey]
+    const itemLabel = `${labels.find(hasValue) ?? "value"}`
     return labelFormatter?.(itemLabel, payload ?? []) ?? itemLabel
   }, [payload, labelFormatter, label, nameKey])
 
@@ -293,7 +296,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
                 {!hideSeriesLabel && (
                   <Span color="fg.muted">{formattedName}</Span>
                 )}
-                {item.value && (
+                {hasValue(item.value) && (
                   <Text
                     fontFamily="mono"
                     fontWeight="medium"
